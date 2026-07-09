@@ -63,6 +63,7 @@ export class AnalysisService implements IAnalysisService {
         try {
             const parsed = this.extractJSON(output);
             return {
+                ...parsed,
                 summary: parsed.summary ?? '',
                 bullPoints: Array.isArray(parsed.bullPoints) ? parsed.bullPoints : [],
                 bearPoints: Array.isArray(parsed.bearPoints) ? parsed.bearPoints : [],
