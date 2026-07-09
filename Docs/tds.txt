@@ -1,0 +1,361 @@
+MoneyLogix Research Copilot
+Technical Design Specification (TDS) v1.0
+Version: 1.0
+Project Type: AI-Powered Financial Research Platform
+Implementation Target: 2-Day MVP (Architecture designed for Production)
+Document Purpose
+This document serves as the single source of truth for the entire system.
+Every design decision, API, database collection, AI workflow, frontend component, backend module, and prompt must follow this specification.
+No implementation should introduce functionality outside this document without updating the specification.
+
+1. Executive Summary
+Product Name
+MoneyLogix Research Copilot
+Product Category
+AI-Assisted Equity Research Platform
+One-Line Vision
+Help retail investors understand companies through evidence-backed AI research before making investment decisions.
+
+Mission
+Reduce the time required for quality equity research from approximately 45 minutes to under 5 minutes while increasing transparency, explainability, and user trust.
+
+Core Philosophy
+The system is not an investment advisor.
+The system is not a trading bot.
+The system is not a prediction engine.
+The system is an AI-powered research assistant that helps investors understand companies through verified financial information and AI-generated explanations.
+
+2. Problem Statement
+Current retail investing suffers from five major problems.
+P1 — Fragmented Information
+Financial information is distributed across multiple platforms:
+Screener
+Moneycontrol
+Economic Times
+Annual Reports
+Exchange Filings
+News Websites
+YouTube
+Users manually aggregate information before making decisions.
+
+P2 — Financial Knowledge Gap
+Most investors cannot interpret
+PE Ratio
+ROE
+EBITDA
+Free Cash Flow
+Cash Conversion
+Debt to Equity
+Understanding numbers requires financial expertise.
+
+P3 — Information Overload
+Users receive too much raw information.
+Very little prioritization.
+Very little explanation.
+
+P4 — AI Hallucination
+General-purpose AI models answer confidently even when financial evidence is incomplete.
+This creates trust issues.
+
+P5 — Research Time
+Professional research requires reading
+reports
+news
+ratios
+company history
+Typical time:
+30–90 minutes.
+
+3. Product Goal
+The product transforms scattered financial information into structured investment understanding.
+It performs five responsibilities:
+Retrieve
+Collect relevant financial information.
+
+Organize
+Convert raw information into structured evidence.
+
+Analyze
+Generate balanced reasoning.
+
+Explain
+Adapt explanations for different investor levels.
+
+Support
+Help users reach informed decisions.
+Never replace user decisions.
+
+4. Non Goals
+The MVP intentionally excludes the following.
+Trading
+No order placement.
+No broker integration.
+No buying.
+No selling.
+
+Investment Advice
+No
+BUY
+SELL
+STRONG BUY
+TARGET PRICE
+
+Portfolio Management
+No portfolio optimization.
+No allocation engine.
+No SIP planner.
+
+Prediction
+No future price prediction.
+No stock forecasting.
+No AI signals.
+
+High Frequency Trading
+Not supported.
+
+These exclusions reduce legal complexity while maintaining focus.
+
+5. Product Principles
+Every feature must satisfy these principles.
+
+Principle 1
+Evidence Before Opinion
+Every important statement should be traceable to retrieved evidence.
+
+Principle 2
+Structure Before Conversation
+Present structured financial information before AI explanations.
+
+Principle 3
+Explain Before Recommend
+Teach users.
+Never blindly recommend.
+
+Principle 4
+Transparency Over Confidence
+Confidence reflects evidence quality.
+Not model certainty.
+
+Principle 5
+Conversation Is Secondary
+The product revolves around research sessions.
+Not chats.
+
+Principle 6
+AI Is One Component
+Business logic remains deterministic.
+The LLM performs explanation and reasoning.
+
+6. Target Users
+Persona A
+Beginner Investor
+Needs
+Simple language
+Financial education
+Definitions
+Confidence building
+
+Persona B
+Retail Investor
+Needs
+Company comparison
+Financial health
+Risks
+Latest news
+
+Persona C
+Research-Oriented Investor
+Needs
+Metrics
+Ratios
+Evidence
+Detailed explanations
+
+7. Core Domain Model
+This is the most important architectural decision.
+The application revolves around a Research Session.
+Not a Chat.
+Not a Company.
+Not a User.
+
+Domain Hierarchy
+User
+│
+└── Research Session
+      │
+      ├── Research Query
+      │
+      ├── Research Plan
+      │
+      ├── Evidence
+      │
+      ├── AI Analysis
+      │
+      ├── Conversation
+      │
+      └── Export Report
+Everything belongs to a Research Session.
+
+8. Research Session
+The Research Session represents one complete research workflow.
+Responsibilities
+Store selected company
+Store comparison company (optional)
+Store AI analysis
+Store retrieved evidence
+Store follow-up conversation
+Store generated reports
+Maintain session history
+The Research Session is the primary business object.
+
+9. High-Level Workflow
+User selects company
+
+↓
+
+Research Session created
+
+↓
+
+Research Query submitted
+
+↓
+
+Intent classified
+
+↓
+
+Research Plan generated
+
+↓
+
+Financial data collected
+
+↓
+
+News collected
+
+↓
+
+Evidence ranked
+
+↓
+
+Context built
+
+↓
+
+LLM analysis generated
+
+↓
+
+Structured report returned
+
+↓
+
+User asks follow-up questions
+
+↓
+
+Session updated
+
+↓
+
+Report exported or saved
+
+10. Success Metrics
+The MVP is considered successful if it satisfies the following.
+Functional
+✓ Company research generated successfully
+✓ Follow-up questions supported
+✓ Company comparison supported
+✓ Structured research card displayed
+✓ Source references displayed
+
+UX
+Research completed within approximately 5–10 seconds for the demo.
+Users can understand company health without reading lengthy reports.
+
+AI
+Every generated response includes:
+Summary
+Bull Case
+Bear Case
+Risks
+Sources
+Confidence Reason
+
+Engineering
+Business logic separated from AI.
+Frontend independent of LLM.
+Structured JSON returned.
+Modular backend.
+
+11. Engineering Constraints
+This project is designed under two different timelines.
+MVP
+Development Time
+2 Days
+Goals
+Stable demo
+Clean architecture
+Production-like design
+Limited dataset acceptable
+
+Production Vision
+Timeline
+14+ Days
+Future additions
+Live market feeds
+Multiple data providers
+Earnings transcripts
+Portfolio awareness
+Alert engine
+Vector database
+Multi-agent orchestration
+Advanced caching
+Observability
+Authentication
+Rate limiting
+The MVP architecture must support this evolution without requiring fundamental redesign.
+
+12. Engineering Decisions (Locked)
+These decisions are final and should not change during implementation unless a documented revision is made.
+Decision
+Choice
+Reason
+Primary entity
+Research Session
+Supports context, history, exports, follow-ups
+Backend style
+Modular Monolith
+Simpler than microservices for MVP, production-ready structure
+Frontend
+React + TypeScript
+Strong typing, component reuse
+Backend
+Node.js + Express + TypeScript
+Fast development with maintainable architecture
+Database
+MongoDB
+Flexible document model for research sessions and AI outputs
+AI Provider
+Gemini
+Fast integration, structured output support
+AI Output
+Strict JSON
+Deterministic UI rendering and validation
+Business Logic
+Deterministic Services
+Improves reliability and testing
+LLM Responsibility
+Explanation & synthesis only
+Avoid embedding business logic in prompts
+Product Focus
+Research, not advice
+Better UX and reduced regulatory risk
+
+
+End of Part 1
+This section establishes the product philosophy, domain model, engineering constraints, and the core architectural decisions. Every remaining section of the TDS will build on these locked decisions without redefining them.
+

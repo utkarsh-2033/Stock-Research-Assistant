@@ -1,0 +1,716 @@
+MoneyLogix Research Copilot
+Technical Design Specification v1.0
+PART 2 — Frontend Specification
+
+2.1 Frontend Philosophy
+The UI must communicate four things before the user reads anything.
+1. Trust
+Looks like a financial product.
+Not an AI toy.
+
+2. Professionalism
+Structured.
+Minimal.
+Information first.
+
+3. Explainability
+Every important insight should be traceable.
+
+4. Speed
+Users should understand company health within seconds.
+Not minutes.
+
+2.2 Frontend Design Principles
+These are locked.
+DP-1
+No ChatGPT UI.
+
+DP-2
+AI is never the main screen.
+Research is.
+
+DP-3
+Conversation always has context.
+Never blank.
+
+DP-4
+Cards before paragraphs.
+
+DP-5
+Charts before text.
+
+DP-6
+Tables before explanations.
+
+DP-7
+Evidence always visible.
+
+DP-8
+Maximum three clicks to any feature.
+
+2.3 Navigation Structure
+Home
+
+↓
+
+Research Workspace
+
+↓
+
+Comparison Workspace
+
+↓
+
+Saved Research
+
+↓
+
+Profile
+No unnecessary pages.
+
+2.4 Complete User Journey
+Landing
+
+↓
+
+Search Company
+
+↓
+
+Research Session Created
+
+↓
+
+Research Dashboard Loaded
+
+↓
+
+AI Analysis Generated
+
+↓
+
+User Reads Snapshot
+
+↓
+
+User Opens News
+
+↓
+
+User Opens Financials
+
+↓
+
+User Asks Question
+
+↓
+
+Follow-up Analysis
+
+↓
+
+Save Report
+
+↓
+
+Export PDF
+Everything belongs to ONE Research Session.
+
+2.5 Screen List
+Exactly six screens.
+S1 Home
+
+S2 Research Workspace
+
+S3 Compare Workspace
+
+S4 Saved Research
+
+S5 Profile
+
+S6 Settings
+No authentication screens in MVP.
+
+Screen S1
+Home
+Purpose
+Start a new research session.
+Nothing else.
+
+Layout
+--------------------------------------------------
+
+LOGO
+
+MoneyLogix Research Copilot
+
+Professional Equity Research
+
+--------------------------------------------------
+
+Search Company
+
+[ Search ]
+
+--------------------------------------------------
+
+Trending
+
+TCS
+
+Infosys
+
+Reliance
+
+HDFC
+
+ICICI
+
+--------------------------------------------------
+
+Recent Research
+
+--------------------------------------------------
+
+Market Snapshot
+
+Nifty
+
+Sensex
+
+Top Gainers
+
+Top Losers
+
+--------------------------------------------------
+
+Components
+Navbar
+
+Hero
+
+SearchBar
+
+TrendingCompanies
+
+RecentResearch
+
+MarketOverview
+
+Footer
+
+User Actions
+Search Company
+↓
+Open Company
+↓
+Create Research Session
+↓
+Navigate Research Workspace
+
+Screen S2
+Research Workspace
+This is the most important screen.
+Everything revolves around this.
+
+Layout
+---------------------------------------------------
+
+Header
+
+---------------------------------------------------
+
+Company Summary Card
+
+---------------------------------------------------
+
+Research Snapshot
+
+---------------------------------------------------
+
+Financial Overview
+
+---------------------------------------------------
+
+Bull Case
+
+Bear Case
+
+---------------------------------------------------
+
+Latest News Timeline
+
+---------------------------------------------------
+
+Sources
+
+---------------------------------------------------
+
+AI Conversation
+
+---------------------------------------------------
+Notice
+Conversation is LAST.
+
+Header
+Contains
+Company Name
+
+Exchange
+
+Sector
+
+Current Price
+
+Day Change
+
+Bookmark
+
+Research Snapshot
+Large card.
+Contains
+Financial Health
+
+Growth
+
+Valuation
+
+Risk
+
+Momentum
+
+Overall Summary
+No paragraphs.
+Cards only.
+
+Financial Overview
+Grid
+Revenue
+
+Net Profit
+
+ROE
+
+ROCE
+
+PE
+
+Debt
+
+Market Cap
+
+Dividend
+
+52W High
+
+52W Low
+
+AI Summary
+One paragraph only.
+Maximum
+120 words.
+Purpose
+Executive summary.
+
+Bull Case
+Cards
+Strong Revenue
+
+Healthy Margins
+
+Growing Market
+
+Low Debt
+
+...
+
+Bear Case
+Cards
+Expensive Valuation
+
+Weak Demand
+
+Competition
+
+...
+
+
+Risk Summary
+Cards
+Financial Risk
+
+Industry Risk
+
+Valuation Risk
+
+Business Risk
+
+News Timeline
+Vertical timeline.
+Today
+
+Yesterday
+
+2 Days Ago
+
+1 Week Ago
+
+Each item
+Headline
+
+Summary
+
+Impact
+
+Source
+
+Sources
+Table
+Source
+
+Type
+
+Date
+
+Confidence
+
+Open
+
+AI Conversation
+Layout
+Conversation
+
+↓
+
+Suggested Questions
+
+↓
+
+Input Box
+Never empty.
+Suggested Questions
+Example
+Explain ROE
+
+Compare with Infosys
+
+Major Risks
+
+Future Growth
+
+Recent News
+
+
+Screen S3
+Comparison Workspace
+Purpose
+Compare two companies.
+
+Layout
+Select Company A
+
+Select Company B
+
+↓
+
+Compare
+
+↓
+
+Comparison Dashboard
+
+Dashboard
+Company A
+
+Company B
+
+Winner
+
+Rows
+Revenue
+
+Profit
+
+Growth
+
+PE
+
+ROE
+
+ROCE
+
+Debt
+
+Cash Flow
+
+Market Cap
+
+Risk
+
+Valuation
+
+Management
+
+News
+
+
+Bottom
+AI Summary
+Major Differences
+
+Strengths
+
+Weaknesses
+
+Investment Perspective
+
+
+Screen S4
+Saved Research
+Purpose
+History
+
+Cards
+Company
+
+Date
+
+Confidence
+
+Open
+
+Export
+
+Delete
+
+Search
+Filter
+Sort
+
+Screen S5
+Profile
+Simple
+Contains
+Preferences
+Default Mode
+Theme
+Saved Count
+
+Screen S6
+Settings
+Contains
+Beginner Mode
+
+Investor Mode
+
+Analyst Mode
+
+Theme
+
+About
+
+2.6 Component Hierarchy
+App
+
+Navbar
+
+Sidebar
+
+Pages
+
+HomePage
+
+ResearchPage
+
+ComparePage
+
+HistoryPage
+
+ProfilePage
+
+SettingsPage
+
+Footer
+
+Research Page
+ResearchPage
+
+CompanyHeader
+
+ResearchSnapshot
+
+FinancialOverview
+
+BullBearAnalysis
+
+RiskCards
+
+NewsTimeline
+
+SourcesTable
+
+AIConversation
+
+SuggestedQuestions
+
+Component Responsibilities
+CompanyHeader
+Only company metadata.
+
+ResearchSnapshot
+Overall scores.
+
+FinancialOverview
+Metrics only.
+
+BullBearAnalysis
+Pros
+Cons
+
+RiskCards
+Risk categories.
+
+NewsTimeline
+Chronological events.
+
+SourcesTable
+Evidence.
+
+AIConversation
+Questions only.
+
+2.7 Global State
+After thinking carefully, I would keep exactly three global stores.
+Not more.
+Research Store
+
+Session Store
+
+UI Store
+
+Research Store
+Contains
+Current Company
+
+Financials
+
+News
+
+Analysis
+
+Sources
+
+Session Store
+Contains
+Research Session
+
+History
+
+Saved Reports
+
+UI Store
+Contains
+Theme
+
+Loading
+
+Notifications
+
+Mode
+
+Everything else stays local.
+
+2.8 Loading Experience
+Never show spinners.
+Instead
+Skeleton loaders.
+Example
+Financial Card
+
+□□□□□□□□
+
+News
+
+□□□□□□□□
+
+Snapshot
+
+□□□□□□□□
+Feels faster.
+
+2.9 Error States
+Every section handles errors independently.
+Financial API fails
+↓
+Show
+Financial data unavailable
+News still works.
+AI still works.
+Never crash entire page.
+
+2.10 Empty States
+No research
+↓
+Illustration
+↓
+Search Company
+No News
+↓
+"No recent news found."
+No Sources
+↓
+"No supporting documents available."
+
+2.11 Responsive Strategy
+Desktop-first.
+Tablet supported.
+Mobile simplified.
+Research Workspace becomes stacked vertically on smaller screens.
+
+2.12 Accessibility
+Keyboard navigation for search and conversation.
+High color contrast.
+Tooltips for financial terms.
+Consistent typography hierarchy.
+ARIA labels on interactive controls.
+
+2.13 Locked Frontend Decisions
+Decision
+Choice
+Reason
+Primary screen
+Research Workspace
+Core user workflow
+Main entity
+Research Session
+Context preservation
+Main interaction
+Structured research first, conversation second
+Better trust
+Navigation
+Six screens only
+Simplicity
+Layout
+Dashboard + AI
+Professional workflow
+State management
+Three global stores
+Predictable and lightweight
+Loading
+Skeletons
+Better perceived performance
+Error handling
+Section-level
+Fault isolation
+AI UI
+Structured cards + follow-up chat
+Explainability over free-form conversation
+
+
+END OF PART 2
+
+Before Part 3, one important engineering correction
+After designing the UI, I would make one architectural improvement compared to what we discussed earlier.
+I would remove the idea of separate "News", "Financials", and "Sources" backend endpoints being called by the frontend.
+Instead, the frontend should ideally make one orchestration request to create/load a research session and receive all data required for the workspace in a single structured payload. This reduces frontend complexity, avoids waterfall requests, and mirrors how production BFF (Backend-for-Frontend) architectures are commonly designed.
+

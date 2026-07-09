@@ -1,0 +1,647 @@
+MoneyLogix Research Copilot
+Technical Design Specification v1.0
+PART 4 — Database Design & API Contracts
+
+4.1 Database Philosophy
+The database is NOT storing chat messages.
+It is storing Research Sessions.
+This is a huge conceptual difference.
+The system is
+Research Platform
+
+NOT
+
+Chat Platform
+
+Database Choice
+MongoDB
+Reason
+Flexible schema
+AI responses are nested JSON
+Research sessions are document-oriented
+Faster MVP implementation
+Easy future scaling
+
+Collections
+Exactly seven.
+users
+
+research_sessions
+
+companies
+
+research_history
+
+saved_reports
+
+cache
+
+system_logs
+Nothing else.
+
+Collection 1
+Users
+Purpose
+Own application preferences.
+
+Fields
+User
+
+_id
+
+name
+
+email
+
+avatar
+
+preferredMode
+
+theme
+
+createdAt
+
+updatedAt
+
+Responsibilities
+Authentication (future)
+Preferences
+Saved sessions
+Nothing more.
+
+Collection 2
+Research Sessions
+This is the most important collection.
+
+Schema
+ResearchSession
+
+_id
+
+userId
+
+company
+
+comparisonCompany
+
+mode
+
+status
+
+query
+
+analysis
+
+evidence
+
+conversation
+
+confidence
+
+createdAt
+
+updatedAt
+Notice
+Everything belongs here.
+
+Status
+CREATED
+
+PROCESSING
+
+COMPLETED
+
+FAILED
+
+Mode
+BEGINNER
+
+INVESTOR
+
+ANALYST
+
+Why nested?
+Because
+Research Session
+is one business object.
+Mongo fits perfectly.
+
+Collection 3
+Companies
+Purpose
+Metadata cache.
+Fields
+symbol
+
+name
+
+sector
+
+industry
+
+marketCap
+
+website
+
+description
+
+logo
+
+lastUpdated
+No AI data.
+
+Collection 4
+Research History
+Purpose
+Quick access list.
+Fields
+sessionId
+
+company
+
+createdAt
+
+summary
+
+confidence
+Used by
+Recent Research page.
+
+Collection 5
+Saved Reports
+Purpose
+Exports.
+Fields
+sessionId
+
+pdfUrl
+
+markdown
+
+createdAt
+
+Collection 6
+Cache
+Purpose
+Reduce provider calls.
+Fields
+key
+
+provider
+
+data
+
+expiresAt
+
+Collection 7
+System Logs
+Purpose
+Debugging.
+Fields
+event
+
+service
+
+duration
+
+timestamp
+
+status
+
+Relationships
+User
+
+↓
+
+Research Sessions
+
+↓
+
+Evidence
+
+↓
+
+Analysis
+
+↓
+
+Conversation
+Everything is session-centric.
+
+4.2 Data Transfer Objects (DTOs)
+One of the most important sections.
+Frontend and backend communicate ONLY using DTOs.
+Never database models.
+
+CompanyDTO
+CompanyDTO
+
+symbol
+
+name
+
+sector
+
+industry
+
+marketCap
+
+price
+
+change
+
+changePercent
+
+ResearchSnapshotDTO
+ResearchSnapshotDTO
+
+financialHealth
+
+growth
+
+valuation
+
+risk
+
+overallScore
+
+executiveSummary
+
+FinancialMetricsDTO
+FinancialMetricsDTO
+
+revenue
+
+netProfit
+
+roe
+
+roce
+
+pe
+
+pb
+
+debt
+
+cashFlow
+
+eps
+
+dividendYield
+
+NewsDTO
+NewsDTO
+
+headline
+
+summary
+
+source
+
+publishedAt
+
+impact
+
+EvidenceDTO
+EvidenceDTO
+
+id
+
+type
+
+title
+
+source
+
+confidence
+
+timestamp
+
+AnalysisDTO
+AnalysisDTO
+
+summary
+
+bullPoints[]
+
+bearPoints[]
+
+risks[]
+
+suggestedQuestions[]
+
+ResearchResponseDTO
+This is THE response.
+Every frontend screen depends on this.
+ResearchResponseDTO
+
+company
+
+snapshot
+
+financials
+
+news
+
+analysis
+
+sources
+
+confidence
+Nothing else.
+
+4.3 API Design Philosophy
+I changed something after thinking deeply.
+We are NOT building REST CRUD.
+We're building
+Business Commands.
+Example
+Wrong
+GET /company
+
+POST /analysis
+Correct
+POST /research/start
+Business language.
+
+API List
+Exactly six APIs.
+
+API 1
+Start Research
+POST
+
+/api/research/start
+Purpose
+Create research session.
+Generate complete research.
+
+Request
+{
+  "company":"TCS",
+
+  "mode":"INVESTOR"
+}
+
+Flow
+Create Session
+
+↓
+
+Research Plan
+
+↓
+
+Collect Data
+
+↓
+
+Evidence
+
+↓
+
+Gemini
+
+↓
+
+Response
+
+Response
+ResearchResponseDTO
+
+API 2
+Follow-up Question
+POST
+
+/api/research/follow-up
+
+Request
+{
+   "sessionId":"",
+
+   "question":"Explain ROE."
+}
+
+Response
+{
+   "answer":"",
+
+   "sources":[],
+
+   "confidence":92
+}
+
+API 3
+Compare Companies
+POST
+
+/api/research/compare
+
+Request
+{
+   "companyA":"TCS",
+
+   "companyB":"Infosys",
+
+   "mode":"Investor"
+}
+
+Response
+ComparisonDTO
+
+Comparison DTO
+ComparisonDTO
+
+companyA
+
+companyB
+
+comparisonTable
+
+winner
+
+summary
+
+risks
+
+sources
+
+API 4
+Save Session
+POST
+
+/api/session/save
+
+Request
+{
+   "sessionId":""
+}
+
+Response
+{
+   "success":true
+}
+
+API 5
+Get History
+GET
+
+/api/session/history
+
+Returns
+ResearchHistory[]
+
+API 6
+Export Report
+POST
+
+/api/report/export
+
+Request
+{
+   "sessionId":"",
+
+   "format":"pdf"
+}
+
+Response
+{
+   "downloadUrl":""
+}
+
+4.4 API Response Standard
+Every API returns
+ApiResponse<T>
+
+success
+
+message
+
+data
+
+timestamp
+Example
+{
+  "success":true,
+
+  "message":"Research generated.",
+
+  "data":{
+
+  },
+
+  "timestamp":"..."
+}
+Never raw JSON.
+
+4.5 API Error Standard
+Every error
+ApiError
+
+code
+
+message
+
+details
+Codes
+INVALID_REQUEST
+
+NOT_FOUND
+
+PROVIDER_ERROR
+
+LLM_ERROR
+
+VALIDATION_ERROR
+
+UNKNOWN
+
+4.6 Validation Rules
+Every request validated before reaching services.
+Examples
+Company required.
+Question length
+5–500 characters.
+Mode
+Must be
+BEGINNER
+
+INVESTOR
+
+ANALYST
+No invalid values.
+
+4.7 Database Indexes
+ResearchSession
+
+company
+
+createdAt
+
+userId
+
+Cache
+key
+
+History
+userId
+
+createdAt
+
+4.8 API Versioning
+/api/v1/
+Future-proof.
+
+4.9 Security (MVP)
+No authentication required.
+But architecture supports
+JWT
+OAuth
+RBAC
+later.
+
+4.10 Locked Decisions
+Decision
+Choice
+Reason
+Database
+MongoDB
+Best fit for nested AI outputs
+Main Collection
+Research Sessions
+Business-centric design
+API Style
+Business Commands
+Reflects user intent
+DTOs
+Separate from Models
+Prevents coupling
+API Count
+Six primary endpoints
+Simplicity
+Response
+Standard wrapper
+Predictable frontend
+Validation
+Request-first
+Prevents invalid workflows
+Versioning
+/api/v1
+Future compatibility
+
+
+⚠️ One Important Revision (after reviewing the design)
+After writing the API contracts, I would make one refinement.
+Earlier we discussed separate endpoints for saving sessions and exporting reports.
+For the MVP, I would not implement export initially.
+Instead:
+Implement the report view inside the application.
+Keep the ExportService interface in the architecture.
+Mark PDF generation as a production feature.
+Reason:
+PDF generation introduces formatting complexity that doesn't strengthen the core research experience.
+In two days, a polished research workflow is more valuable than a mediocre export feature.
+During the presentation you can honestly say: "The export interface is already defined in the architecture; implementation is part of the production roadmap."
+This is exactly the kind of scope management a senior engineer would do.
+

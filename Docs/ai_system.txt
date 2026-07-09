@@ -1,0 +1,525 @@
+MoneyLogix Research Copilot
+Technical Design Specification v1.0
+PART 5 — AI System Design Specification
+
+5.1 AI Philosophy
+The AI system is not a chatbot.
+It is a Financial Research Engine.
+The LLM is only responsible for converting verified financial evidence into understandable investment research.
+The AI never owns:
+Business logic
+Workflow
+Data retrieval
+Decision making
+UI rendering
+The AI owns:
+Summarization
+Explanation
+Comparison
+Natural language reasoning
+Educational responses
+This separation is mandatory.
+
+5.2 AI Architecture
+The AI subsystem consists of exactly nine components.
+Research Request
+        │
+        ▼
+Intent Analyzer
+        │
+        ▼
+Research Planner
+        │
+        ▼
+Evidence Collector
+        │
+        ▼
+Evidence Ranker
+        │
+        ▼
+Context Builder
+        │
+        ▼
+Prompt Builder
+        │
+        ▼
+Gemini Provider
+        │
+        ▼
+Response Validator
+        │
+        ▼
+Response Formatter
+Every component owns one responsibility.
+No component performs another component's job.
+
+5.3 Research Orchestrator
+Purpose
+Coordinate the complete research workflow.
+It never performs analysis itself.
+It only coordinates services.
+
+Responsibilities
+Accept research request.
+Execute workflow.
+Handle failures.
+Call services.
+Build final response.
+
+Responsibilities it DOES NOT have
+Generate prompts.
+Retrieve company data directly.
+Parse Gemini output.
+Rank evidence.
+Validate JSON.
+Those belong to dedicated services.
+
+Public Methods
+startResearch()
+
+continueResearch()
+
+compareCompanies()
+
+refreshResearch()
+
+Internal Workflow
+1. Receive Request
+
+↓
+
+2. Validate Request
+
+↓
+
+3. Create Research Session
+
+↓
+
+4. Detect Intent
+
+↓
+
+5. Build Research Plan
+
+↓
+
+6. Retrieve Data
+
+↓
+
+7. Rank Evidence
+
+↓
+
+8. Build Context
+
+↓
+
+9. Build Prompt
+
+↓
+
+10. Call Gemini
+
+↓
+
+11. Validate JSON
+
+↓
+
+12. Format Response
+
+↓
+
+13. Save Session
+
+↓
+
+14. Return DTO
+This workflow must never change.
+
+5.4 Intent Analyzer
+Purpose:
+Determine what the user actually wants before calling the LLM.
+
+Supported Intents
+COMPANY_OVERVIEW
+
+FINANCIAL_HEALTH
+
+COMPARE_COMPANIES
+
+NEWS_ANALYSIS
+
+RISK_ANALYSIS
+
+METRIC_EXPLANATION
+
+FOLLOW_UP
+
+UNKNOWN
+
+Examples
+Input
+Tell me about TCS
+Output
+{
+  "intent":"COMPANY_OVERVIEW"
+}
+
+Input
+Compare TCS and Infosys
+Output
+{
+  "intent":"COMPARE_COMPANIES"
+}
+
+Input
+Explain ROE
+Output
+{
+  "intent":"METRIC_EXPLANATION"
+}
+The LLM should never decide this.
+
+5.5 Entity Extractor
+Purpose
+Extract structured entities from user input.
+
+Extract
+Companies
+
+Financial Metrics
+
+Time Period
+
+Comparison Target
+
+User Mode
+Example
+Input
+Compare TCS and Infosys over the last 3 years.
+Output
+{
+  "companies":[
+      "TCS",
+      "Infosys"
+  ],
+  "timeRange":"3Y",
+  "comparison":true
+}
+
+5.6 Research Planner
+This is the component I think almost no hackathon team will build.
+It is also the component that most resembles production systems.
+Purpose
+Determine the minimum research required.
+Never retrieve unnecessary information.
+
+Example
+Question
+Why did Reliance fall today?
+Plan
+Need Company Profile
+
+NO
+
+Need Financial Ratios
+
+NO
+
+Need Latest News
+
+YES
+
+Need Timeline
+
+YES
+
+Need Quarterly Results
+
+YES
+
+Need Competitor Data
+
+NO
+This minimizes:
+API calls
+Latency
+Prompt size
+Cost
+
+5.7 Evidence Collector
+Purpose
+Retrieve all required evidence from providers.
+Every retrieved object is normalized.
+
+Evidence Types
+Financial
+
+News
+
+Ratio
+
+Company
+
+Quarterly Report
+
+Annual Report
+
+Every evidence item becomes
+{
+  "id":"",
+
+  "type":"NEWS",
+
+  "title":"",
+
+  "content":"",
+
+  "source":"",
+
+  "publishedAt":"",
+
+  "authority":9,
+
+  "freshness":8,
+
+  "relevance":10
+}
+No raw provider responses are passed downstream.
+
+5.8 Evidence Ranker
+Purpose
+Select the most useful evidence.
+
+Score Formula
+Score
+
+=
+
+0.40 × Relevance
+
++
+
+0.25 × Authority
+
++
+
+0.20 × Freshness
+
++
+
+0.15 × Specificity
+Only Top-5 evidence items are forwarded.
+
+Why?
+Better context quality.
+Lower token usage.
+More deterministic AI responses.
+
+5.9 Context Builder
+This is one of the most important components.
+Never send raw API responses.
+Always create structured context.
+
+Context Template
+Company
+
+Financial Snapshot
+
+Key Ratios
+
+Latest News Summary
+
+Top Evidence
+
+User Question
+
+Explanation Mode
+
+Output Schema
+Notice
+The context is ordered.
+Order matters.
+Financial models reason better with structured inputs.
+
+5.10 Prompt Builder
+Purpose
+Generate the final prompt dynamically.
+The system prompt is fixed.
+The context changes.
+The user question changes.
+
+Prompt Structure
+SYSTEM PROMPT
+
+↓
+
+ROLE
+
+↓
+
+RULES
+
+↓
+
+CONTEXT
+
+↓
+
+USER QUESTION
+
+↓
+
+OUTPUT SCHEMA
+
+System Prompt Responsibilities
+The system prompt should establish:
+Role (equity research analyst)
+Behaviour (evidence-first)
+Restrictions (no unsupported advice)
+Tone (professional)
+Output format (strict JSON)
+It should not include dynamic company data.
+
+5.11 Gemini Provider
+Purpose
+Abstract communication with the LLM.
+Responsibilities
+Send prompt.
+Receive response.
+Retry once on transient failures.
+Return raw output.
+No parsing.
+No validation.
+
+5.12 Response Validator
+One of the biggest differentiators.
+Validation occurs before the frontend sees anything.
+
+Checks
+✓ Valid JSON
+✓ Required fields exist
+✓ Sources present
+✓ No hallucinated sections
+✓ No BUY/SELL recommendation
+✓ Confidence explanation present
+
+Failure Strategy
+Invalid JSON
+↓
+Retry once
+↓
+Still invalid
+↓
+Return graceful error
+
+5.13 Response Formatter
+Purpose
+Convert validated AI output into frontend DTOs.
+Never expose raw LLM responses.
+Frontend always receives
+ResearchResponseDTO
+
+5.14 Confidence Engine
+This is something I would explicitly explain to the founder.
+The confidence score does not represent confidence in the AI.
+It represents confidence in the available evidence.
+
+Confidence Inputs
+Source authority
+Freshness
+Number of supporting sources
+Evidence agreement
+Completeness
+
+Output
+{
+  "score":88,
+  "reason":"Supported by recent quarterly filing and two independent financial news sources."
+}
+This is much more trustworthy than saying
+"The AI is 88% confident."
+
+5.15 Hallucination Prevention Strategy
+This deserves its own section because founders working on AI-first products care about it.
+Our system uses layered defenses:
+Retrieval-first architecture.
+Deterministic intent classification.
+Structured context instead of raw documents.
+Evidence ranking to reduce noisy context.
+Prompt constraints requiring evidence-backed responses.
+Strict JSON output schema.
+Response validation.
+Refusal when evidence is insufficient.
+This is a system-level approach rather than relying on prompt engineering alone.
+
+5.16 Conversation Memory
+The conversation is attached to the Research Session.
+Follow-up questions reuse:
+selected company,
+retrieved evidence,
+previous analysis.
+This avoids rebuilding context from scratch and reduces token usage.
+
+5.17 AI Failure Handling
+The assistant should fail predictably.
+Examples:
+If company data is unavailable, explain that the research cannot be completed.
+If news retrieval fails, continue with financial analysis and note the limitation.
+If the LLM response cannot be validated after one retry, return a friendly error rather than partial output.
+
+5.18 Production Evolution
+The MVP uses a single orchestrator and a single LLM.
+The architecture intentionally allows future additions without redesign:
+vector retrieval,
+earnings-call transcript ingestion,
+multiple data providers,
+multi-agent research,
+portfolio-aware personalization,
+streaming responses.
+
+5.19 Locked AI Decisions
+Decision
+Choice
+Reason
+Core Pattern
+Research Orchestrator
+Central workflow control
+Intent Detection
+Deterministic
+Faster, cheaper, predictable
+Context
+Structured
+Better reasoning and lower token usage
+Prompt
+Fixed system + dynamic context
+Maintainability
+LLM Output
+Strict JSON
+Reliable frontend rendering
+Confidence
+Evidence-based
+Trustworthy interpretation
+Validation
+Mandatory
+Prevent malformed responses
+Conversation
+Session-scoped
+Efficient follow-up and context reuse
+
+
+One engineering improvement after reviewing the AI design
+If this were a true production system rather than a two-day MVP, I would add a Research Trace object.
+Every completed research session would store:
+detected intent,
+generated research plan,
+evidence selected,
+evidence discarded,
+prompt version,
+model version,
+validation result,
+confidence calculation inputs.
+

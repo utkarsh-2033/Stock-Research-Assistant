@@ -1,0 +1,491 @@
+PART 7
+AI IDE Implementation Blueprint
+
+Philosophy
+The AI IDE should never invent architecture.
+Its only job is implementation.
+Architecture is frozen.
+Every prompt should reference the TDS.
+Never redesign.
+Never rename.
+Never refactor without instruction.
+
+Development Order
+This is probably the most important page.
+I changed this after thinking carefully.
+Most people do
+Frontend
+
+↓
+
+Backend
+
+↓
+
+Database
+
+↓
+
+AI
+Wrong.
+
+I think the correct order is
+Foundation
+
+↓
+
+Contracts
+
+↓
+
+Backend
+
+↓
+
+AI
+
+↓
+
+Frontend
+
+↓
+
+Integration
+
+↓
+
+Polish
+Notice
+Frontend comes fifth.
+Not first.
+
+Phase 1
+Foundation
+Goal
+Create project.
+Nothing functional.
+
+Directory
+root
+
+backend
+
+frontend
+
+docs
+
+Backend
+src
+
+config
+
+routes
+
+controllers
+
+services
+
+repositories
+
+providers
+
+orchestrator
+
+ai
+
+models
+
+middleware
+
+interfaces
+
+types
+
+utils
+
+constants
+
+Frontend
+src
+
+pages
+
+components
+
+hooks
+
+services
+
+store
+
+types
+
+layouts
+
+assets
+
+utils
+
+Nothing else.
+No code.
+Only folders.
+
+Phase 2
+Contracts First
+This is something almost nobody does.
+Create ONLY
+Types.
+Interfaces.
+DTOs.
+Enums.
+Nothing executable.
+
+Backend
+Create
+ResearchWorkspaceDTO
+
+CompanyDTO
+
+AnalysisDTO
+
+NewsDTO
+
+FinancialDTO
+
+ApiResponse
+
+ApiError
+
+Frontend
+Copy
+Same DTOs.
+Exactly.
+No modification.
+This ensures
+Frontend
+=
+Backend
+100%.
+
+No services yet.
+
+Phase 3
+Database
+Now
+Mongo Models.
+Only models.
+No services.
+
+Collections
+User
+
+ResearchSession
+
+Company
+
+History
+
+Cache
+Stop.
+
+No APIs.
+
+Phase 4
+Providers
+Only providers.
+Nothing else.
+
+GeminiProvider
+CompanyProvider
+NewsProvider
+FinancialProvider
+
+Every provider returns normalized data.
+Never raw provider response.
+
+Phase 5
+Services
+Only services.
+No controllers.
+
+CompanyService
+FinancialService
+NewsService
+EvidenceService
+PromptService
+AnalysisService
+SessionService
+
+Implement one.
+Test.
+Then next.
+
+Never write multiple services together.
+
+Phase 6
+AI
+Now
+Intent Analyzer
+Research Planner
+Context Builder
+Prompt Builder
+Validator
+Formatter
+
+Only after all exist
+↓
+Research Orchestrator
+
+Reason
+Orchestrator depends on everyone.
+
+Phase 7
+Controllers
+Now
+Controllers become tiny.
+Average controller
+<30 lines.
+
+Controller should only
+Validate
+↓
+Call Service
+↓
+Return Response
+
+Nothing else.
+
+Phase 8
+Frontend
+Finally.
+
+Create Pages
+Only structure.
+No styling.
+
+Then
+Components.
+
+Then
+State.
+
+Then
+API Integration.
+
+Finally
+Styling.
+
+This order saves huge refactoring.
+
+Implementation Order
+Backend
+Interfaces
+
+↓
+
+Models
+
+↓
+
+Providers
+
+↓
+
+Services
+
+↓
+
+AI
+
+↓
+
+Orchestrator
+
+↓
+
+Controllers
+
+↓
+
+Routes
+
+Frontend
+Types
+
+↓
+
+Pages
+
+↓
+
+Layouts
+
+↓
+
+Components
+
+↓
+
+State
+
+↓
+
+API
+
+↓
+
+Styling
+
+Why?
+Because
+Components need DTOs.
+DTOs don't need Components.
+Senior dependency ordering.
+
+Prompt Strategy
+This took me quite a while to optimize.
+I think every prompt to the AI IDE should follow exactly the same template.
+
+Prompt 1
+Load TDS.
+Never summarize.
+Read only.
+
+Prompt 2
+Implement exactly one module.
+
+Prompt 3
+Do not modify other modules.
+
+Prompt 4
+Follow DTOs exactly.
+
+Prompt 5
+No placeholder code.
+
+This reduces hallucinations.
+
+Token Optimization Strategy
+This is where I think we can save 60–80% of your AI IDE tokens.
+Instead of pasting the whole TDS every time:
+Save the TDS as docs/TDS.md.
+Keep stable section numbers.
+Reference sections rather than repeating them.
+For example:
+"Implement Backend Phase 5 according to TDS §3.5, §4.2 and §7.5. Do not modify contracts."
+That is much shorter than re-explaining the architecture.
+
+Module Prompt Template
+Every implementation prompt should follow the same pattern:
+Context:
+Read docs/TDS.md.
+
+Task:
+Implement CompanyService.
+
+Requirements:
+- Follow TDS §3.5.
+- Use CompanyDTO from §4.2.
+- Do not create additional interfaces.
+- Do not modify existing DTOs.
+- Return normalized data only.
+
+Constraints:
+- TypeScript.
+- No placeholder methods.
+- No TODOs.
+- Production-quality code.
+
+Deliverables:
+- CompanyService
+- Unit-testable methods
+- Required exports only
+This is deterministic and reusable.
+
+Testing Order
+Do not wait until the end.
+Test layer by layer.
+DTO compilation.
+Mongo models.
+Provider responses.
+Individual services.
+Research Planner.
+Context Builder.
+Gemini Provider.
+Response Validator.
+Research Orchestrator.
+API endpoints.
+Frontend integration.
+Every later layer assumes the earlier one works.
+
+Integration Strategy
+Never integrate everything at once.
+Integrate in this order:
+Backend
+
+↓
+
+API
+
+↓
+
+One frontend page
+
+↓
+
+Research Workspace
+
+↓
+
+Conversation
+
+↓
+
+Comparison
+
+↓
+
+History
+Keep the working surface small.
+
+Git Strategy
+Even if you're working alone, commit at phase boundaries.
+Phase 1 - Project Structure
+Phase 2 - Contracts
+Phase 3 - Database
+Phase 4 - Providers
+Phase 5 - Services
+Phase 6 - AI Pipeline
+Phase 7 - APIs
+Phase 8 - Frontend
+Phase 9 - Integration
+If an AI-generated change goes wrong, you can revert a phase instead of untangling dozens of files.
+
+Scope Discipline (Critical)
+This is the biggest risk in your remaining two days.
+Anything that is not essential to the core demo must be deferred.
+Must build:
+Research Workspace
+Company research
+AI analysis
+Follow-up questions
+Company comparison
+Source attribution
+Can be mocked if needed:
+Live market data
+Authentication
+PDF export
+Complex caching
+Real-time updates
+A polished, coherent demo beats an ambitious but unstable one.
+
+Final Engineering Rule
+Every new file should answer one question:
+"What single responsibility does this file own?"
+If the answer contains "and", the file is probably doing too much.
+For example:
+CompanyService → Retrieves and normalizes company data. ✔️
+ResearchOrchestrator → Coordinates the research workflow. ✔️
+AIService → Retrieves data, builds prompts, calls Gemini, validates output, formats responses. ❌ Too many responsibilities.
+Keeping this discipline is what makes the architecture maintainable and also makes AI-generated code much more reliable.
+

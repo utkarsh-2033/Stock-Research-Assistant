@@ -1,0 +1,746 @@
+MoneyLogix Research Copilot
+Technical Design Specification v1.0
+PART 3 — Backend Architecture Specification
+
+3.1 Backend Philosophy
+Primary Goal
+The backend exists to transform
+User Question
+into
+Structured Financial Research
+The backend does NOT
+chat
+think
+render UI
+The backend orchestrates research.
+The LLM explains it.
+
+Backend Design Principles
+Principle 1
+Everything revolves around Research Sessions.
+
+Principle 2
+Business logic never lives inside prompts.
+
+Principle 3
+LLM is replaceable.
+Backend should work even if Gemini changes tomorrow.
+
+Principle 4
+Every service owns ONE responsibility.
+
+Principle 5
+Frontend never orchestrates.
+Backend orchestrates.
+
+3.2 Architecture
+Instead of MVC...
+I propose this.
+Client
+
+↓
+
+API Layer
+
+↓
+
+Research Orchestrator
+
+↓
+
+Business Services
+
+↓
+
+External Providers
+
+↓
+
+Database
+
+↓
+
+Response Builder
+
+↓
+
+Client
+Notice
+Controllers become very thin.
+Almost zero logic.
+
+3.3 Complete Folder Structure
+backend/
+
+src/
+
+├── config/
+│
+├── routes/
+│
+├── controllers/
+│
+├── middleware/
+│
+├── orchestrator/
+│
+├── services/
+│
+├── repositories/
+│
+├── providers/
+│
+├── ai/
+│
+│     ├── prompts/
+│     ├── parser/
+│     ├── validator/
+│     └── formatter/
+│
+├── models/
+│
+├── interfaces/
+│
+├── types/
+│
+├── cache/
+│
+├── utils/
+│
+├── constants/
+│
+└── app.ts
+Every folder exists for one reason.
+Nothing more.
+
+Why this structure?
+Because we separate
+Business
+AI
+Infrastructure
+Persistence
+This allows replacing any layer.
+
+3.4 Business Modules
+Exactly seven modules.
+No more.
+Research
+
+Session
+
+Company
+
+Evidence
+
+Analysis
+
+Export
+
+System
+
+Module Responsibilities
+
+Research Module
+Owns
+Research lifecycle.
+Responsible for
+Create Session
+Run Research
+Compare Companies
+Refresh Research
+Never touches AI.
+Never queries DB directly.
+Uses services.
+
+Session Module
+Owns
+Research history.
+Responsibilities
+Save Session
+Open Session
+Delete Session
+List Sessions
+Nothing else.
+
+Company Module
+Owns
+Company information.
+Responsibilities
+Retrieve
+metadata
+sector
+market cap
+ratios
+profile
+No AI.
+
+Evidence Module
+This is new.
+I don't think hackathon teams will build this.
+Purpose
+Manage retrieved evidence.
+Responsibilities
+Collect
+Rank
+Normalize
+Deduplicate
+Tag
+Everything becomes Evidence Objects.
+
+Analysis Module
+Only responsibility
+Call Gemini.
+Nothing else.
+No DB.
+No APIs.
+No News.
+No Company.
+
+Export Module
+Generate
+PDF
+Markdown
+Future
+DOCX
+
+System Module
+Health
+Logging
+Configuration
+Monitoring
+
+Already
+our backend becomes extremely clean.
+
+3.5 Service Layer
+Now let's define every service.
+
+ResearchService
+Purpose
+Coordinate research.
+Methods
+createResearch()
+
+runResearch()
+
+compareCompanies()
+
+refreshResearch()
+Never calls Gemini.
+Uses Orchestrator.
+
+CompanyService
+Methods
+getCompany()
+
+getFinancials()
+
+getRatios()
+
+getMetadata()
+
+NewsService
+Methods
+getLatestNews()
+
+getTimeline()
+
+getSentiment()
+
+EvidenceService
+Methods
+collect()
+
+normalize()
+
+rank()
+
+merge()
+
+deduplicate()
+
+PromptService
+Methods
+buildPrompt()
+
+buildComparisonPrompt()
+
+buildFollowupPrompt()
+
+AnalysisService
+Methods
+generateAnalysis()
+
+validateJSON()
+
+parseOutput()
+
+SessionService
+Methods
+save()
+
+load()
+
+delete()
+
+list()
+
+ExportService
+Methods
+pdf()
+
+markdown()
+
+One thing I changed
+Earlier
+Prompt Builder
+Validator
+Formatter
+were inside AI.
+Now
+they become independent services.
+Why?
+Because they are reusable.
+Much cleaner.
+
+3.6 Repository Layer
+Repositories only talk to Mongo.
+Nothing else.
+SessionRepository
+
+CompanyRepository
+
+ResearchRepository
+
+CacheRepository
+Repositories never call Gemini.
+Never call APIs.
+
+3.7 External Providers
+Very important.
+Providers are NOT services.
+Providers only know
+How to communicate.
+Example
+GeminiProvider
+
+AlphaVantageProvider
+
+NewsProvider
+If tomorrow
+Gemini
+↓
+Claude
+Nothing changes.
+Only Provider changes.
+
+3.8 Research Orchestrator
+Now comes the heart.
+I think this should be one independent class.
+Not a service.
+Reason
+It coordinates many services.
+
+Responsibilities
+Receive Query
+
+↓
+
+Understand Intent
+
+↓
+
+Build Plan
+
+↓
+
+Collect Evidence
+
+↓
+
+Rank Evidence
+
+↓
+
+Build Context
+
+↓
+
+Generate Analysis
+
+↓
+
+Validate
+
+↓
+
+Return Result
+Notice
+No UI.
+No DB.
+No Express.
+Pure orchestration.
+
+Why Orchestrator instead of ResearchService?
+This is a question I would ask in an interview.
+Answer
+ResearchService owns business operations.
+ResearchOrchestrator owns workflow execution.
+Different responsibilities.
+
+3.9 Internal Execution Pipeline
+Suppose
+User asks
+Compare TCS and Infosys.
+Pipeline
+API
+
+↓
+
+ResearchController
+
+↓
+
+ResearchService
+
+↓
+
+ResearchOrchestrator
+
+↓
+
+IntentAnalyzer
+
+↓
+
+ResearchPlanner
+
+↓
+
+CompanyService
+
+↓
+
+NewsService
+
+↓
+
+EvidenceService
+
+↓
+
+PromptService
+
+↓
+
+GeminiProvider
+
+↓
+
+Validator
+
+↓
+
+Formatter
+
+↓
+
+ResearchService
+
+↓
+
+Controller
+
+↓
+
+Client
+That is the exact sequence.
+
+3.10 Intent Analyzer
+After thinking
+LLM should NOT classify.
+We do.
+Intent Types
+COMPANY_OVERVIEW
+
+COMPARE
+
+NEWS
+
+FINANCIALS
+
+RISK
+
+METRIC
+
+LEARNING
+
+FOLLOWUP
+Simple.
+Deterministic.
+
+3.11 Research Planner
+This is something I think no one will build.
+Example
+Question
+Why did TCS fall today?
+Planner generates
+Need News
+
+YES
+
+Need Ratios
+
+NO
+
+Need Financials
+
+YES
+
+Need Timeline
+
+YES
+
+Need Comparison
+
+NO
+Now
+only necessary services run.
+Huge optimization.
+
+3.12 Evidence Object
+This is the MOST important backend object.
+Not
+News.
+Not
+Financial.
+Everything becomes
+Evidence.
+Schema
+id
+
+type
+
+title
+
+content
+
+source
+
+authority
+
+timestamp
+
+relevance
+
+confidence
+
+tags
+Whether
+News
+↓
+Evidence
+Quarterly Report
+↓
+Evidence
+Financial Ratio
+↓
+Evidence
+Everything same.
+Beautiful architecture.
+
+3.13 Evidence Ranking
+Instead of FIFO
+Rank.
+Formula
+Score
+
+=
+
+Relevance
+
++
+
+Freshness
+
++
+
+Authority
+
++
+
+Specificity
+Take Top N.
+N
+=
+5
+Only.
+
+Why?
+Better prompts.
+Lower cost.
+Lower latency.
+
+3.14 Context Builder
+I changed my earlier idea.
+We should NEVER send raw text.
+Instead
+Context
+Company
+
+↓
+
+Metrics
+
+↓
+
+Financial Summary
+
+↓
+
+Latest News
+
+↓
+
+Evidence
+
+↓
+
+User Question
+Structured.
+Always.
+
+3.15 AI Layer
+Gemini receives
+ONLY
+System Prompt
+
++
+
+Structured Context
+
++
+
+Output Schema
+
++
+
+User Question
+Nothing else.
+
+3.16 Response Validator
+One of my favourite ideas.
+Checks
+Valid JSON
+
+Required Fields
+
+Sources Present
+
+No Buy/Sell Advice
+
+No Empty Sections
+If fails
+↓
+Retry once.
+If still fails
+↓
+Graceful fallback.
+
+3.17 Formatter
+Formatter converts
+LLM JSON
+↓
+Frontend DTO
+Frontend never receives raw Gemini output.
+Ever.
+
+3.18 Caching
+Only cache
+Company Metadata
+Financial Ratios
+News
+AI Response
+Cache Key
+company
+
++
+
+intent
+
++
+
+mode
+
++
+
+questionHash
+
+3.19 Error Strategy
+Every service returns
+Success
+
+or
+
+Failure
+Never throw raw exceptions upward.
+Wrap errors.
+Controller converts them into HTTP responses.
+
+3.20 Logging
+Log
+Research Started
+Research Finished
+Provider Time
+LLM Time
+Prompt Tokens (optional)
+Validation Failure
+Provider Failure
+This becomes useful during debugging and interview discussions.
+
+3.21 Backend Decisions (Locked)
+Decision
+Choice
+Reason
+Architecture
+Modular Monolith
+Fast to build, easy to scale
+Core Pattern
+Orchestrator
+Centralized workflow
+Business Logic
+Services
+Testable and reusable
+AI Access
+Provider Layer
+Model-agnostic
+Storage
+Repository Pattern
+Clean persistence
+Primary Entity
+Research Session
+Context management
+Knowledge Unit
+Evidence Object
+Unified processing
+AI Output
+JSON
+Deterministic frontend
+Controllers
+Thin
+No business logic
+Frontend Calls
+One orchestration endpoint
+Simpler client, consistent workflow
+
+
+🚨 One Last Change (Important)
+After completing the backend, I would make one more strategic improvement that I think is worth implementing even in a two-day MVP.
+Instead of exposing a generic endpoint like /research/session, define the API around commands:
+POST /research/start
+POST /research/follow-up
+POST /research/compare
+POST /research/export
+These endpoints map directly to user intentions rather than CRUD operations. They make the backend easier to understand, simplify orchestration, and give the AI IDE clearer implementation targets.
+
+
