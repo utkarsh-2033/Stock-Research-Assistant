@@ -13,6 +13,8 @@ import { ResearchRepository } from '../repositories/ResearchRepository';
 
 // Providers
 import { GeminiProvider } from '../providers/GeminiProvider';
+import { GroqProvider } from '../providers/GroqProvider';
+import { FallbackLlmProvider } from '../providers/FallbackLlmProvider';
 import { NewsProvider } from '../providers/NewsProvider';
 import { AlphaVantageProvider } from '../providers/AlphaVantageProvider';
 
@@ -50,6 +52,8 @@ function buildContainer() {
 
     // ─── Providers ───
     const geminiProvider = new GeminiProvider();
+    const groqProvider = new GroqProvider();
+    const fallbackLlmProvider = new FallbackLlmProvider(geminiProvider, groqProvider);
     const newsProvider = new NewsProvider();
     const alphaVantageProvider = new AlphaVantageProvider();
 
@@ -57,7 +61,7 @@ function buildContainer() {
     const companyService = new CompanyService(alphaVantageProvider, cacheRepository);
     const newsService = new NewsService(newsProvider, cacheRepository);
     const evidenceService = new EvidenceService();
-    const analysisService = new AnalysisService(geminiProvider);
+    const analysisService = new AnalysisService(fallbackLlmProvider);
     const promptService = new PromptService();
     const sessionService = new SessionService(sessionRepository);
     const exportService = new ExportService(sessionRepository);

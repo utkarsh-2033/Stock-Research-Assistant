@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { IGeminiProvider } from '../interfaces';
+import { ILlmProvider } from '../interfaces';
 import { ApiError, ErrorCodes } from '../errors';
 import { config } from '../config';
 import { logger } from '../utils';
@@ -9,7 +9,7 @@ import { logger } from '../utils';
  * Responsibilities: send prompt, receive raw text, retry once on transient failure.
  * No parsing. No validation. No business logic.
  */
-export class GeminiProvider implements IGeminiProvider {
+export class GeminiProvider implements ILlmProvider {
     private readonly client: GoogleGenerativeAI;
     private readonly modelName: string;
 

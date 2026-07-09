@@ -82,7 +82,7 @@ export interface IResponseFormatter {
 }
 
 // Providers
-export interface IGeminiProvider {
+export interface ILlmProvider {
     generateContent(prompt: string): Promise<string>;
 }
 export interface IAlphaVantageProvider {

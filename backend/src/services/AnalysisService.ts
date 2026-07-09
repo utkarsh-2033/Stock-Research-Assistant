@@ -1,5 +1,5 @@
 import { IAnalysisService } from '../interfaces';
-import { IGeminiProvider } from '../interfaces';
+import { ILlmProvider } from '../interfaces';
 import { LLMOutput, SourceDTO } from '../types';
 import { ApiError, ErrorCodes } from '../errors';
 import { logger } from '../utils';
@@ -10,7 +10,7 @@ import { logger } from '../utils';
  * Validates required JSON fields. No business logic. No DB access.
  */
 export class AnalysisService implements IAnalysisService {
-    constructor(private readonly geminiProvider: IGeminiProvider) {}
+    constructor(private readonly geminiProvider: ILlmProvider) {}
 
     async generateAnalysis(prompt: string): Promise<LLMOutput> {
         const rawText = await this.geminiProvider.generateContent(prompt);
